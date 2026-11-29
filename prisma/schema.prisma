@@ -1,0 +1,272 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// Enum-like fields are stored as String so the schema stays portable between SQLite (dev) and PostgreSQL (prod).
+// Allowed values are enforced in src/lib/constants.ts and the zod validators.
+
+model User {
+  id           String     @id @default(cuid())
+  name         String
+  email        String     @unique
+  passwordHash String
+  role         String     @default("SALES")
+  locale       String     @default("de")
+  active       Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  leads        Lead[]
+  customers    Customer[]
+  deals        Deal[]
+  testDrives   TestDrive[]
+  activities   Activity[]
+  auditLogs    AuditLog[]
+  events       CalendarEvent[]
+  calendarConnections CalendarConnection[]
+}
+
+model Customer {
+  id              String      @id @default(cuid())
+  type            String      @default("PRIVATE")
+  salutation      String?
+  firstName       String
+  lastName        String
+  company         String?
+  vatId           String?
+  email           String?
+  phone           String?
+  street          String?
+  zip             String?
+  city            String?
+  country         String      @default("DE")
+  notes           String?
+  consentEmail    Boolean     @default(false)
+  consentPhone    Boolean     @default(false)
+  consentWhatsapp Boolean     @default(false)
+  consentAt       DateTime?
+  ownerId         String?
+  owner           User?       @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  leads           Lead[]
+  deals           Deal[]
+  testDrives      TestDrive[]
+  activities      Activity[]
+
+  @@index([lastName])
+}
+
+model Vehicle {
+  id                String      @id @default(cuid())
+  condition         String      @default("USED")
+  make              String
+  model             String
+  variant           String?
+  vin               String      @unique
+  hsn               String?
+  tsn               String?
+  year              Int
+  firstRegistration DateTime?
+  mileageKm         Int         @default(0)
+  fuel              String      @default("PETROL")
+  transmission      String      @default("AUTOMATIC")
+  powerKw           Int?
+  color             String?
+  bodyType          String?
+  previousOwners    Int         @default(0)
+  nextInspection    DateTime?
+  purchasePrice     Float
+  listPrice         Float
+  taxation          String      @default("REGULAR")
+  status            String      @default("IN_STOCK")
+  titleLocation     String      @default("SAFE")
+  stockSince        DateTime    @default(now())
+  imageUrl          String?
+  features          String?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  leads             Lead[]
+  deals             Deal[]
+  testDrives        TestDrive[]
+  activities        Activity[]
+
+  @@index([make, model])
+  @@index([status])
+}
+
+model Lead {
+  id           String      @id @default(cuid())
+  firstName    String
+  lastName     String
+  email        String?
+  phone        String?
+  source       String      @default("WEBSITE")
+  status       String      @default("NEW")
+  interest     String?
+  budget       Float?
+  score        Int         @default(0)
+  lostReason   String?
+  nextFollowUp DateTime?
+  vehicleId    String?
+  vehicle      Vehicle?    @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  customerId   String?
+  customer     Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  assignedToId String?
+  assignedTo   User?       @relation(fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  testDrives   TestDrive[]
+  activities   Activity[]
+
+  @@index([status])
+}
+
+model TestDrive {
+  id             String    @id @default(cuid())
+  scheduledAt    DateTime
+  durationMin    Int       @default(30)
+  status         String    @default("SCHEDULED")
+  licenseChecked Boolean   @default(false)
+  consentSigned  Boolean   @default(false)
+  feedback       String?
+  rating         Int?
+  vehicleId      String
+  vehicle        Vehicle   @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  leadId         String?
+  lead           Lead?     @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  customerId     String?
+  customer       Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  salespersonId  String?
+  salesperson    User?     @relation(fields: [salespersonId], references: [id], onDelete: SetNull)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([scheduledAt])
+}
+
+model Deal {
+  id            String     @id @default(cuid())
+  number        String     @unique
+  stage         String     @default("QUOTE")
+  price         Float
+  discount      Float      @default(0)
+  tradeInValue  Float      @default(0)
+  financing     String     @default("CASH")
+  taxation      String     @default("REGULAR")
+  deliveryDate  DateTime?
+  notes         String?
+  customerId    String
+  customer      Customer   @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  vehicleId     String
+  vehicle       Vehicle    @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  salespersonId String?
+  salesperson   User?      @relation(fields: [salespersonId], references: [id], onDelete: SetNull)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  activities    Activity[]
+
+  @@index([stage])
+}
+
+model Activity {
+  id         String    @id @default(cuid())
+  type       String    @default("NOTE")
+  subject    String
+  body       String?
+  dueAt      DateTime?
+  done       Boolean   @default(false)
+  leadId     String?
+  lead       Lead?     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  dealId     String?
+  deal       Deal?     @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  vehicleId  String?
+  vehicle    Vehicle?  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  userId     String?
+  user       User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt  DateTime  @default(now())
+
+  @@index([createdAt])
+}
+
+// Appointments created in the CRM or imported from a connected Google / Microsoft calendar.
+model CalendarEvent {
+  id           String              @id @default(cuid())
+  type         String              @default("APPOINTMENT")
+  title        String
+  description  String?
+  location     String?
+  startAt      DateTime
+  endAt        DateTime
+  allDay       Boolean             @default(false)
+  source       String              @default("CRM")
+  userId       String
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  connectionId String?
+  connection   CalendarConnection? @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  leadId       String?
+  customerId   String?
+  vehicleId    String?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  @@index([startAt])
+  @@index([userId])
+}
+
+// OAuth connection of one user to an external calendar. Tokens are AES-256-GCM encrypted.
+model CalendarConnection {
+  id                 String               @id @default(cuid())
+  provider           String
+  accountEmail       String
+  accessToken        String
+  refreshToken       String
+  expiresAt          DateTime
+  cursor             String?
+  cursorAt           DateTime?
+  shareCustomerNames Boolean              @default(false)
+  status             String               @default("OK")
+  lastSyncAt         DateTime?
+  syncLockedUntil    DateTime?
+  userId             String
+  user               User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  events             CalendarEvent[]
+  links              CalendarSyncLink[]
+
+  @@unique([userId, provider])
+}
+
+// Which CRM item corresponds to which external event; hash = last synced content (loop / change detection).
+model CalendarSyncLink {
+  id           String             @id @default(cuid())
+  connectionId String
+  connection   CalendarConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  sourceType   String
+  sourceId     String
+  externalId   String
+  hash         String
+  updatedAt    DateTime           @updatedAt
+
+  @@unique([connectionId, sourceType, sourceId])
+  @@unique([connectionId, externalId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String
+  entity    String
+  entityId  String?
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+}

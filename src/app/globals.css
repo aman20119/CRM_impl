@@ -1,0 +1,269 @@
+@import "tailwindcss";
+
+/*
+ * Design language inspired by CELYQ Digital Studio:
+ * brand gradient blue #2F63E6 → cyan #10AEE8 (96deg), light paper surfaces, deep navy sections,
+ * dot-grid textures, soft blue radial tints, easing cubic-bezier(.2,.7,.2,1).
+ * Every colour token is a CSS variable so `data-theme="dark"` can re-scope any subtree.
+ */
+
+@theme {
+  --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Inter Display", "Inter", "Segoe UI Variable Display", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-fg: var(--fg);
+  --color-tint: var(--tint);
+  --color-navy: #0b111b;
+
+  --color-brand-50: #eef4ff;
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: #4f86f0;
+  --color-brand-500: #2f63e6;
+  --color-brand-600: #2552c9;
+  --color-brand-900: #0f2a6b;
+  --color-brand-cyan: #10aee8;
+  --color-cyan-glow: #45d7f8;
+  --color-pink-glow: #72b6ff;
+
+  --ease-q: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --animate-aurora: aurora 22s var(--ease-q) infinite alternate;
+  --animate-shimmer: shimmer 2.4s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-spin-slow: spin 12s linear infinite;
+  --animate-gradient: gradient-x 6s ease infinite;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-flow: flow-travel 2.8s var(--ease-q) infinite;
+
+  @keyframes aurora {
+    0% { transform: translate3d(-8%, -8%, 0) rotate(0deg) scale(1); }
+    50% { transform: translate3d(8%, 4%, 0) rotate(14deg) scale(1.12); }
+    100% { transform: translate3d(-4%, 8%, 0) rotate(-8deg) scale(1.04); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgb(47 99 230 / 0.5); }
+    70% { box-shadow: 0 0 0 12px rgb(47 99 230 / 0); }
+    100% { box-shadow: 0 0 0 0 rgb(47 99 230 / 0); }
+  }
+  @keyframes gradient-x {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes flow-travel {
+    0%, 10% { offset-distance: 0%; opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { offset-distance: 100%; opacity: 0; }
+  }
+}
+
+/* ---------- Theme tokens ---------- */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --surface-2: #f3f6fa;
+  --border: #dbe1e8;
+  --muted: #626d79;
+  --fg: #121923;
+  --tint: #12305e;
+  --brand-300: #2552c9;
+  --dot: #c9d3e0;
+  --glass-from: rgb(255 255 255 / 0.92);
+  --glass-to: rgb(255 255 255 / 0.72);
+  --glass-shadow: 0 1px 2px rgb(18 48 94 / 0.04), 0 10px 32px -12px rgb(35 75 132 / 0.18);
+  --glow-opacity: 0.32;
+  --chart-grid: rgb(18 48 94 / 0.07);
+  --tooltip-bg: rgb(255 255 255 / 0.97);
+  /* Darker text shades for status colours so they stay readable on white */
+  --color-emerald-300: #047857;
+  --color-amber-300: #b45309;
+  --color-rose-300: #e11d48;
+  --color-orange-300: #c2410c;
+  --color-cyan-300: #0e7490;
+  --color-violet-300: #6d28d9;
+  --color-sky-300: #0369a1;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #060a12;
+  --surface: #0b111b;
+  --surface-2: #111a28;
+  --border: rgb(255 255 255 / 0.08);
+  --muted: #8a97ab;
+  --fg: #eef3fa;
+  --tint: #ffffff;
+  --brand-300: #72b6ff;
+  --dot: rgb(159 185 220 / 0.16);
+  --glass-from: rgb(255 255 255 / 0.05);
+  --glass-to: rgb(255 255 255 / 0.018);
+  --glass-shadow: 0 10px 40px -16px rgb(0 0 0 / 0.6);
+  --glow-opacity: 0.55;
+  --chart-grid: rgb(255 255 255 / 0.06);
+  --tooltip-bg: rgb(11 17 27 / 0.96);
+  --color-emerald-300: oklch(84.5% 0.143 164.978);
+  --color-amber-300: oklch(87.9% 0.169 91.605);
+  --color-rose-300: oklch(81% 0.117 11.638);
+  --color-orange-300: oklch(83.7% 0.128 66.29);
+  --color-cyan-300: oklch(86.5% 0.127 207.078);
+  --color-violet-300: oklch(81.1% 0.111 293.571);
+  --color-sky-300: oklch(82.8% 0.111 230.318);
+  color: var(--fg);
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-fg antialiased font-sans;
+    font-feature-settings: "cv11", "ss01";
+    transition: background-color 0.4s var(--ease-q), color 0.4s var(--ease-q);
+  }
+  ::selection { background: rgb(47 99 230 / 0.28); }
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--tint) 18%, transparent) transparent; }
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 0.6; }
+  [data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,
+  [data-theme="dark"] input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert(0.85); }
+}
+
+/* Smooth circular theme reveal (View Transitions API) */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 2; }
+
+@layer components {
+  .glass {
+    background: linear-gradient(180deg, var(--glass-from), var(--glass-to));
+    border: 1px solid var(--color-border);
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+  }
+  .glow-border { position: relative; isolation: isolate; }
+  .glow-border::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(120deg, rgb(47 99 230 / 0.9), rgb(16 174 232 / 0.45) 45%, rgb(114 182 255 / 0.15) 70%, rgb(16 174 232 / 0.8));
+    background-size: 200% 200%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    z-index: -1;
+    opacity: var(--glow-opacity);
+    transition: opacity 0.45s var(--ease-q);
+    animation: gradient-x 8s ease infinite;
+  }
+  .glow-border:hover::before { opacity: 1; }
+
+  /* Brand gradient (CELYQ --q-gradient) */
+  .bg-q { background-image: linear-gradient(96deg, #2f63e6 0%, #10aee8 100%); }
+  [data-theme="dark"] .bg-q-soft, .bg-q-soft { background-image: linear-gradient(96deg, rgb(47 99 230 / 0.14), rgb(16 174 232 / 0.1)); }
+
+  .text-gradient {
+    background: linear-gradient(96deg, #2f63e6, #10aee8, #2f63e6);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: var(--animate-gradient);
+  }
+  [data-theme="dark"] .text-gradient { background-image: linear-gradient(96deg, #72b6ff, #4fd6f0, #82aeff); }
+
+  .shimmer {
+    background: linear-gradient(90deg, transparent, rgb(16 174 232 / 0.55), transparent);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+  .grid-bg {
+    background-image: radial-gradient(var(--dot) 0.8px, transparent 1.1px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse at center, black 35%, transparent 78%);
+  }
+
+  /* Deep navy section with CELYQ radial glow – always dark */
+  .section-dark {
+    background:
+      radial-gradient(ellipse at 15% 115%, #15355a 0, transparent 62%),
+      radial-gradient(ellipse at 95% -10%, rgb(16 174 232 / 0.22) 0, transparent 50%),
+      #0b111b;
+  }
+
+  /* Cursor spotlight used by <Spotlight>/<TiltCard> */
+  .spotlight::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(47 99 230 / 0.13), transparent 45%);
+    opacity: var(--spot, 0);
+    transition: opacity 0.35s var(--ease-q);
+  }
+  [data-theme="dark"] .spotlight::after,
+  [data-theme="dark"].spotlight::after {
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(114 182 255 / 0.14), transparent 45%);
+  }
+
+  /* Light sweep on primary buttons */
+  .shine { overflow: hidden; }
+  .shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-120%) skewX(-20deg);
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+    transition: transform 0.8s var(--ease-q);
+  }
+  .shine:hover::after { transform: translateX(120%) skewX(-20deg); }
+
+  .route-draw { stroke-dasharray: 600; stroke-dashoffset: 600; animation: route-draw 1.6s var(--ease-q) forwards; }
+  @keyframes route-draw { to { stroke-dashoffset: 0; } }
+
+  .input {
+    @apply w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-fg placeholder:text-muted/60
+      outline-none transition focus:border-brand-400/70 focus:ring-4 focus:ring-brand-500/15;
+  }
+  .label { @apply mb-1.5 block text-xs font-medium tracking-wide text-muted; }
+  .select-arrow {
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23626d79' stroke-width='2' viewBox='0 0 24 24'><path d='m6 9 6 6 6-6'/></svg>");
+    background-position: right 0.9rem center;
+    background-repeat: no-repeat;
+  }
+  .select-arrow option { background: var(--color-surface); color: var(--color-fg); }
+}
+
+@media print {
+  @page { size: A4; margin: 16mm; }
+  html, body { background: #fff !important; color: #000 !important; }
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; color: #000 !important; }
+  .print-area { position: absolute; inset: 0; display: block !important; font-family: Arial, sans-serif; }
+  .print-area .border-b, .print-area .border-t { border-color: #000 !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
