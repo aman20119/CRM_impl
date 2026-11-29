@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { formToObject, safeAction, zOptDate, zOptNum, zOptStr } from "@/lib/action";
+import { formToObject, safeAction, zBool, zOptDate, zOptNum, zOptStr } from "@/lib/action";
 import { assertUser, audit } from "@/lib/auth";
 import { ACTIVITY_TYPES, LEAD_SOURCES, LEAD_STATUSES } from "@/lib/constants";
 import { db } from "@/lib/db";
@@ -21,7 +21,16 @@ const leadSchema = z.object({
   assignedToId: zOptStr(40),
   nextFollowUp: zOptDate,
   lostReason: zOptStr(300),
+  consentEmail: zBool,
+  consentWhatsapp: zBool,
 });
+
+/** Keeps the first consent timestamp; clears it when all consents are withdrawn. */
+async function withConsentAt<T extends { consentEmail: boolean; consentWhatsapp: boolean }>(data: T, leadId?: string) {
+  if (!data.consentEmail && !data.consentWhatsapp) return { ...data, consentAt: null };
+  const existing = leadId ? await db.lead.findUnique({ where: { id: leadId }, select: { consentAt: true } }) : null;
+  return { ...data, consentAt: existing?.consentAt ?? new Date() };
+}
 
 const id = z.string().min(1).max(40);
 
@@ -34,7 +43,7 @@ function revalidateLeads(leadId?: string) {
 export async function createLead(fd: FormData) {
   return safeAction(async () => {
     const user = await assertUser();
-    const data = leadSchema.parse(formToObject(fd));
+    const data = await withConsentAt(leadSchema.parse(formToObject(fd)));
     const lead = await db.lead.create({ data: { ...data, assignedToId: data.assignedToId ?? user.id } });
     await db.activity.create({ data: { type: "SYSTEM", subject: "Lead created", leadId: lead.id, userId: user.id } });
     await refreshLeadScore(lead.id);
@@ -47,8 +56,8 @@ export async function createLead(fd: FormData) {
 export async function updateLead(leadId: string, fd: FormData) {
   return safeAction(async () => {
     const user = await assertUser();
-    const data = leadSchema.parse(formToObject(fd));
-    await db.lead.update({ where: { id: id.parse(leadId) }, data });
+    const data = await withConsentAt(leadSchema.parse(formToObject(fd)), id.parse(leadId));
+    await db.lead.update({ where: { id: leadId }, data });
     await refreshLeadScore(leadId);
     await audit(user.id, "UPDATE", "Lead", leadId);
     revalidateLeads(leadId);
@@ -82,7 +91,10 @@ export async function convertLead(leadId: string) {
     if (!lead) throw new Error("NOT_FOUND");
     if (lead.customerId) return lead.customerId;
     const customer = await db.customer.create({
-      data: { firstName: lead.firstName, lastName: lead.lastName, email: lead.email, phone: lead.phone, ownerId: lead.assignedToId ?? user.id },
+      data: {
+        firstName: lead.firstName, lastName: lead.lastName, email: lead.email, phone: lead.phone, ownerId: lead.assignedToId ?? user.id,
+        consentEmail: lead.consentEmail, consentWhatsapp: lead.consentWhatsapp, consentAt: lead.consentAt,
+      },
     });
     await db.lead.update({ where: { id: lead.id }, data: { customerId: customer.id } });
     await db.activity.create({ data: { type: "SYSTEM", subject: "Converted to customer", leadId: lead.id, customerId: customer.id, userId: user.id } });

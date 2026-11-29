@@ -38,6 +38,8 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
         source: lead.source,
         status: lead.status,
         interest: lead.interest,
+        consentEmail: lead.consentEmail,
+        consentWhatsapp: lead.consentWhatsapp,
         budget: lead.budget,
         vehicleId: lead.vehicleId,
         assignedToId: lead.assignedToId,

@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { convertLead, deleteLead, updateLeadStatus } from "@/app/actions/leads";
 import { ActivityPanel, type ActivityItem } from "@/components/activity";
+import { MessageComposer } from "@/components/message-composer";
 import { Badge, leadStatusTone, testDriveTone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -68,6 +69,7 @@ export function LeadDetail({ lead, ai, activities, testDrives, vehicles, users, 
             ) : (
               <Button variant="secondary" loading={pending} onClick={() => run(() => convertLead(lead.id), { onSuccess: (cid) => cid && router.push(`/customers/${cid}`) })}><UserPlus className="h-4 w-4" />{t.leads.convert}</Button>
             )}
+            <MessageComposer target={{ type: "lead", id: lead.id }} />
             <Button variant="secondary" onClick={() => setEditOpen(true)}><Pencil className="h-4 w-4" />{t.common.edit}</Button>
             {canDelete && (
               <Button variant="danger" size="icon" title={t.common.delete} onClick={() => confirm(t.common.deleteConfirm) && run(() => deleteLead(lead.id), { success: t.common.deleted, onSuccess: () => router.push("/leads") })}>

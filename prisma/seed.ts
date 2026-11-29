@@ -3,6 +3,7 @@ import { PrismaLibSql } from "@prisma/adapter-libsql";
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { scoreLead } from "../src/lib/ai";
+import { DEFAULT_TEMPLATES } from "../src/lib/messaging/defaults";
 
 const db = new PrismaClient({ adapter: new PrismaLibSql({ url: process.env.DATABASE_URL! }) });
 const withSample = process.argv.includes("--sample");
@@ -56,6 +57,11 @@ async function main() {
     create: { name: "Thomas Berger", email: "owner@autopilot.example", passwordHash, role: "OWNER" },
   });
   console.log(`Owner account: ${owner.email} (password = SEED_ADMIN_PASSWORD from .env)`);
+
+  const existingKeys = new Set((await db.messageTemplate.findMany({ select: { key: true } })).map((t) => t.key));
+  const newTemplates = DEFAULT_TEMPLATES.filter((t) => !existingKeys.has(t.key));
+  if (newTemplates.length) await db.messageTemplate.createMany({ data: newTemplates });
+  console.log(`Message templates: ${newTemplates.length} added`);
 
   if (!withSample) return;
   if ((await db.vehicle.count()) > 0) {

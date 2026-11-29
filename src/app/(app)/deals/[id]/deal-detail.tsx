@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { deleteDeal, updateDealStage } from "@/app/actions/deals";
 import { ActivityPanel, type ActivityItem } from "@/components/activity";
+import { MessageComposer } from "@/components/message-composer";
 import { VehicleVisual } from "@/components/vehicle-visual";
 import { Badge, dealStageTone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -63,6 +64,7 @@ export function DealDetail({ deal, calc, purchasePrice, customer, vehicle, activ
           </div>
           <p className="font-display text-3xl font-semibold text-gradient">{formatEUR(calc.gross, locale)}</p>
           <div className="flex flex-wrap gap-2">
+            <MessageComposer target={{ type: "deal", id: deal.id }} />
             <Button variant="secondary" onClick={() => window.print()}><Printer className="h-4 w-4" />{t.deals.print}</Button>
             {canEdit && <Button variant="secondary" onClick={() => setEditOpen(true)}><Pencil className="h-4 w-4" />{t.common.edit}</Button>}
             {canDelete && (

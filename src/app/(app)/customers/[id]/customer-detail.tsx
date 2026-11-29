@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { deleteCustomer } from "@/app/actions/customers";
 import { ActivityPanel, type ActivityItem } from "@/components/activity";
+import { MessageComposer } from "@/components/message-composer";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { Badge, dealStageTone, leadStatusTone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -60,6 +61,7 @@ export function CustomerDetail({ customer, deals, leads, activities, users, isAd
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
+            <MessageComposer target={{ type: "customer", id: customer.id }} />
             <Button variant="secondary" onClick={() => setEditOpen(true)}><Pencil className="h-4 w-4" />{t.common.edit}</Button>
             {isAdmin && (
               <>
