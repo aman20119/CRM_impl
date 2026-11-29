@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { createTestDrive, deleteTestDrive, updateTestDrive } from "@/app/actions/test-drives";
+import { MessageComposer } from "@/components/message-composer";
 import { VehicleVisual } from "@/components/vehicle-visual";
 import { Badge, testDriveTone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -123,6 +124,7 @@ export function TestDrivesView({ drives, vehicles, people, users, initial, canEd
                           <div className="mt-auto flex items-center justify-between pt-3">
                             {d.salesperson ? <Avatar name={d.salesperson} size={24} /> : <span />}
                             <div className="flex gap-1">
+                              <MessageComposer target={{ type: "testDrive", id: d.id }} compact />
                               {canEdit && <Button size="sm" variant="secondary" onClick={() => setEditing(d)}><Check className="h-3.5 w-3.5" />{d.status === "SCHEDULED" ? t.testDrives.complete : t.common.edit}</Button>}
                               {canDelete && (
                                 <Button size="sm" variant="ghost" title={t.common.delete} onClick={() => confirm(t.common.deleteConfirm) && run(() => deleteTestDrive(d.id), { success: t.common.deleted })}>

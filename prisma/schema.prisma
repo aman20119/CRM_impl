@@ -112,6 +112,9 @@ model Lead {
   score        Int         @default(0)
   lostReason   String?
   nextFollowUp DateTime?
+  consentEmail    Boolean   @default(false)
+  consentWhatsapp Boolean   @default(false)
+  consentAt       DateTime?
   vehicleId    String?
   vehicle      Vehicle?    @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
   customerId   String?
@@ -257,6 +260,24 @@ model CalendarSyncLink {
 
   @@unique([connectionId, sourceType, sourceId])
   @@unique([connectionId, externalId])
+}
+
+// Reusable email / WhatsApp texts with {{placeholders}}. `marketing` texts require advertising consent (UWG §7 / GDPR).
+model MessageTemplate {
+  id        String   @id @default(cuid())
+  key       String?  @unique
+  name      String
+  channel   String
+  category  String
+  locale    String   @default("de")
+  subject   String?
+  body      String
+  marketing Boolean  @default(false)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([channel, locale])
 }
 
 model AuditLog {

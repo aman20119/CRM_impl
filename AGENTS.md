@@ -54,5 +54,12 @@ AI-styled CRM for a single-branch German car dealership (new + used European car
 - Needs `APP_URL`, `CALENDAR_ENCRYPTION_KEY` and the provider client ID/secret (see `.env.example`); without them the calendar works and Settings shows "not set up".
 - Testing the sync engine without real accounts: replace `PROVIDERS.GOOGLE` methods with an in-memory fake and run a script with `npx tsx --conditions react-server …` (the condition makes `server-only` importable).
 
+## Email / WhatsApp templates (`src/lib/messaging/`)
+- `MessageTemplate` rows (channel EMAIL|WHATSAPP, category, locale, `{{placeholders}}`, `marketing` flag). Defaults in `defaults.ts`, seeded by `db:seed` and restorable on `/templates` (matched by `key`).
+- `MessageComposer` (`components/message-composer.tsx`) on lead / customer / deal detail and test-drive cards. `loadComposerContext()` builds DE+EN placeholder values server-side (never purchase prices).
+- No server-side sending ("mail program only"): opens `mailto:` / `wa.me` links, then `logMessage` records an EMAIL/WHATSAPP activity, re-checks consent server-side and moves NEW leads to CONTACTED.
+- Consent rules (`checkConsent`, tested): email needs an address; marketing email needs email consent (UWG §7); WhatsApp always needs WhatsApp consent. Leads have their own consent fields, copied on conversion.
+- After schema changes restart `npm run dev` – the cached Prisma client in dev does not pick up new models.
+
 ## Moving to PostgreSQL (production)
 Change `provider` in `prisma/schema.prisma` to `postgresql`, swap the adapter in `src/lib/db.ts` + `prisma/seed.ts` to `@prisma/adapter-pg`, set `DATABASE_URL`, run `prisma migrate dev`. Consider adding `mode: "insensitive"` to `contains` searches.

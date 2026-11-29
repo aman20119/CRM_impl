@@ -19,7 +19,7 @@ export function useAction() {
       }
       if (r.error === "FORBIDDEN") toast.error(t.common.forbidden);
       else if (r.error === "VALIDATION" && r.fields) {
-        const known: Record<string, string> = { CONFLICT: t.testDrives.conflict, LICENSE_AND_WAIVER_REQUIRED: t.testDrives.licenseRequired, VEHICLE_UNAVAILABLE: t.deals.vehicleUnavailable, END_BEFORE_START: t.calendar.endBeforeStart };
+        const known: Record<string, string> = { CONFLICT: t.testDrives.conflict, LICENSE_AND_WAIVER_REQUIRED: t.testDrives.licenseRequired, VEHICLE_UNAVAILABLE: t.deals.vehicleUnavailable, END_BEFORE_START: t.calendar.endBeforeStart, SUBJECT_REQUIRED: t.templates.subjectRequired, ...t.messages.blocked };
         toast.error(Object.entries(r.fields).map(([k, v]) => known[v] ?? `${k}: ${v}`).join("\n"));
       }
       else toast.error(t.common.error);
